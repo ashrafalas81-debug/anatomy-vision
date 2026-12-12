@@ -8,6 +8,8 @@ Edits applied (nothing else changes):
      and the "FOR 3 DAYS ONLY" badge that only announced the price offer.
   3. Media and bundle paths rewritten to local copies; Lovable badge and its
      analytics script dropped.
+  4. The catch-all route renders the landing page, so the single-page build
+     works at the /anatomy-vision/ project path instead of its own 404.
 """
 
 import os
@@ -76,6 +78,14 @@ def patch_js(js):
     if note not in js:
         sys.exit("price note not found - the bundle changed, review the patch")
     js = js.replace(note, "")
+
+    # The published build is a single-page app whose router only matches "/",
+    # so on a project Pages URL (/anatomy-vision/) it rendered its own 404.
+    # Point the catch-all route at the landing page instead.
+    not_found = 'c.jsx(Yl,{path:"*",element:c.jsx(RN,{})})'
+    if js.count(not_found) != 1:
+        sys.exit("catch-all route not found - the bundle changed, review the patch")
+    js = js.replace(not_found, 'c.jsx(Yl,{path:"*",element:c.jsx(TN,{})})')
 
     js, n1 = re.subn(r"/__l5e/assets-v1/[a-f0-9\-]+/(testimonial_\d+\.jpg)",
                      r"media/testimonials/\1", js)
